@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e5c1e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>تراکتور من</title>
+<style>
+/* فونت آفلاین - بدون نیاز به اینترنت */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Tahoma,Arial,sans-serif;direction:rtl;background:#f0ebe0;min-height:100vh}
+
+/* ── PIN ── */
+#pin{position:fixed;inset:0;background:linear-gradient(160deg,#0a2e0a,#1e5c1e);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;color:#fff}
+#pin.hide{display:none}
+.p-logo{font-size:3.8rem;margin-bottom:6px}
+.p-title{font-size:1.5rem;font-weight:900}
+.p-sub{font-size:.78rem;opacity:.6;margin-top:4px;margin-bottom:26px}
+.p-dots{display:flex;gap:14px;margin-bottom:24px}
+.p-dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.35);transition:.18s}
+.p-dot.on{background:#f5d060;border-color:#f5d060}
+.p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:264px}
+.pk{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);color:#fff;
+  border-radius:14px;padding:15px 8px;font-size:1.4rem;font-weight:700;cursor:pointer;font-family:Tahoma,Arial,sans-serif}
+.pk:active{background:rgba(255,255,255,.28);transform:scale(.95)}
+.p-err{color:#ffaaaa;font-size:.82rem;min-height:18px;margin-top:10px;font-weight:700}
+.p-hint{font-size:.7rem;opacity:.4;margin-top:12px}
+
+/* ── HEADER ── */
+#hdr{background:linear-gradient(135deg,#1e5c1e,#0a2e0a);color:#fff;
+  padding:13px 16px;display:flex;align-items:center;gap:12px;
+  box-shadow:0 3px 14px rgba(0,0,0,.2);position:sticky;top:0;z-index:50}
+.h-ico{font-size:1.8rem}
+.h-title{font-size:1.1rem;font-weight:900}
+.h-sub{font-size:.64rem;opacity:.7;margin-top:1px}
+#lockBtn{margin-right:auto;background:rgba(255,255,255,.15);border:none;color:#fff;
+  padding:7px 12px;border-radius:18px;font-family:Tahoma,Arial,sans-serif;font-size:.73rem;font-weight:700;cursor:pointer}
+
+/* ── CONTENT ── */
+#content{padding:14px 14px 80px;overflow-y:auto}
+
+/* ── BOTTOM NAV ── */
+#bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;
+  box-shadow:0 -2px 12px rgba(0,0,0,.1);z-index:50}
+.nb{flex:1;padding:9px 2px 7px;border:none;background:none;
+  font-family:Tahoma,Arial,sans-serif;font-size:.58rem;color:#999;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500}
+.nb.on{color:#1e5c1e;font-weight:800}
+.nb-ico{font-size:1.25rem;line-height:1}
+
+/* ── PAGES ── */
+.pg{display:none}.pg.on{display:block}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.ctitle{font-size:.88rem;font-weight:800;color:#1e5c1e;margin-bottom:12px}
+
+/* ── BANNER ── */
+.banner{background:linear-gradient(135deg,#1e5c1e,#0a2e0a);border-radius:16px;
+  padding:16px;margin-bottom:12px;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.b-date{font-size:.7rem;opacity:.7;margin-bottom:10px;font-weight:600}
+.b-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.b-lbl{font-size:.8rem;opacity:.85}
+.b-val{font-weight:800;font-size:.9rem}
+.b-div{border:none;border-top:1px solid rgba(255,255,255,.2);margin:8px 0}
+.b-profit{font-size:1.1rem;font-weight:900;color:#f5d060}
+
+/* ── STAT GRID ── */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sc{border-radius:12px;padding:13px 12px;text-align:center}
+.sc-lbl{font-size:.66rem;color:#666;margin-bottom:3px;font-weight:600}
+.sc-val{font-size:1.05rem;font-weight:900}
+
+/* ── FORM ── */
+.fg{margin-bottom:11px}
+.fl{font-size:.73rem;font-weight:700;color:#666;margin-bottom:4px;display:block}
+.fi,.fs{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:10px;
+  font-family:Tahoma,Arial,sans-serif;font-size:.88rem;background:#fff;color:#111;outline:none}
+.fi:focus,.fs:focus{border-color:#1e5c1e}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fta{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:10px;
+  font-family:Tahoma,Arial,sans-serif;font-size:.88rem;resize:none;height:60px;outline:none}
+
+/* ── BUTTONS ── */
+.btn{padding:11px 16px;border-radius:10px;border:none;background:#1e5c1e;color:#fff;
+  font-family:Tahoma,Arial,sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;
+  width:100%;display:block;text-align:center}
+.btn:active{opacity:.85}
+.btn-red{background:#c0392b}
+.btn-out{background:none;border:1.5px solid #1e5c1e;color:#1e5c1e}
+.btn-sm{padding:7px 12px;border-radius:8px;font-size:.74rem;width:auto;display:inline-block}
+
+/* ── TYPE BTNS ── */
+.t-row{display:flex;gap:7px;margin-bottom:11px}
+.t-btn{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid #ddd;background:#fff;
+  color:#777;font-family:Tahoma,Arial,sans-serif;font-size:.74rem;font-weight:800;cursor:pointer}
+
+/* ── TX ITEMS ── */
+.tx-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0ead8}
+.tx-item:last-child{border-bottom:none}
+.tx-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:1.1rem;flex-shrink:0}
+.tx-body{flex:1;min-width:0}
+.tx-name{font-size:.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-meta{font-size:.67rem;color:#888;margin-top:1px}
+.tx-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.tx-amt{font-size:.9rem;font-weight:900}
+.tx-del{background:none;border:none;cursor:pointer;color:#ccc;font-size:.85rem;padding:2px}
+.badge{display:inline-block;padding:1px 7px;border-radius:8px;font-size:.62rem;font-weight:700;margin-right:4px}
+
+/* ── DEBT ── */
+.di{background:#fff3cd;border:1.5px solid #e8c860;border-radius:12px;padding:13px;margin-bottom:9px}
+.di-name{font-weight:800;font-size:.9rem}
+.di-meta{font-size:.7rem;color:#888;margin-top:2px}
+.di-acts{display:flex;gap:8px;margin-top:9px}
+
+/* ── RATE ── */
+.ri{display:flex;align-items:center;background:#e6f4e6;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.ri-left{flex:1}
+.ri-svc{font-weight:800;font-size:.88rem;color:#1e5c1e}
+.ri-unit{font-size:.67rem;color:#666;margin-top:1px}
+.ri-price{font-weight:900;font-size:1rem;color:#1e5c1e;margin-left:8px}
+
+/* ── RECEIPT ── */
+.receipt{background:#fafafa;border:2px dashed #bbb;border-radius:14px;padding:16px;font-size:.78rem;line-height:2}
+.rc-head{text-align:center;font-weight:900;font-size:.94rem;border-bottom:1px dashed #bbb;padding-bottom:8px;margin-bottom:8px}
+.rc-row{display:flex;justify-content:space-between}
+
+/* ── MODAL ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;display:flex;align-items:flex-end}
+.mo.hide{display:none}
+.mo-box{background:#fff;border-radius:22px 22px 0 0;padding:20px 16px;width:100%;max-height:88vh;overflow-y:auto}
+.mo-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.mo-title{font-size:1rem;font-weight:800}
+.mo-x{background:#f0f0f0;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:.9rem}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#111;color:#fff;
+  padding:9px 18px;border-radius:20px;font-size:.8rem;font-weight:700;z-index:999;
+  opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{padding:5px 12px;border-radius:20px;border:1.5px solid #ddd;background:#fff;
+  font-family:Tahoma,Arial,sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;
+  white-space:nowrap;flex-shrink:0}
+.chip.on{background:#1e5c1e;color:#fff;border-color:#1e5c1e}
+
+.empty{text-align:center;padding:24px 0;color:#bbb}
+.empty-ico{font-size:2rem;margin-bottom:6px}
+.row-btw{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.divider{height:1px;background:#f0ead8;margin:12px 0}
+</style>
+</head>
+<body>
+
+<!-- PIN -->
+<div id="pin">
+  <div class="p-logo">🚜</div>
+  <div class="p-title">تراکتور من</div>
+  <div class="p-sub">رمز ۴ رقمی وارد کنید</div>
+  <div class="p-dots">
+    <div class="p-dot" id="d0"></div><div class="p-dot" id="d1"></div>
+    <div class="p-dot" id="d2"></div><div class="p-dot" id="d3"></div>
+  </div>
+  <div class="p-grid">
+    <button class="pk" onclick="pp('1')">۱</button>
+    <button class="pk" onclick="pp('2')">۲</button>
+    <button class="pk" onclick="pp('3')">۳</button>
+    <button class="pk" onclick="pp('4')">۴</button>
+    <button class="pk" onclick="pp('5')">۵</button>
+    <button class="pk" onclick="pp('6')">۶</button>
+    <button class="pk" onclick="pp('7')">۷</button>
+    <button class="pk" onclick="pp('8')">۸</button>
+    <button class="pk" onclick="pp('9')">۹</button>
+    <button class="pk" style="opacity:0;pointer-events:none">0</button>
+    <button class="pk" onclick="pp('0')">۰</button>
+    <button class="pk" onclick="pd()">⌫</button>
+  </div>
+  <div class="p-err" id="perr"></div>
+  <div class="p-hint">رمز پیش‌فرض: ۱۲۳۴</div>
+</div>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="h-ico">🚜</div>
+  <div>
+    <div class="h-title">تراکتور من</div>
+    <div class="h-sub" id="hSub">بغلان | ۷۵ اسب بخار</div>
+  </div>
+  <button id="lockBtn" onclick="lock()">🔒 قفل</button>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- HOME -->
+  <div class="pg on" id="pg-home">
+    <div class="banner">
+      <div class="b-date" id="todayLbl"></div>
+      <div class="b-row"><span class="b-lbl">💰 درآمد امروز</span><span class="b-val" id="tInc">۰ افغانی</span></div>
+      <div class="b-row"><span class="b-lbl">💸 مصرف امروز</span><span class="b-val" id="tExp">۰ افغانی</span></div>
+      <hr class="b-div">
+      <div class="b-row"><span class="b-lbl">📊 سود خالص امروز</span><span class="b-profit" id="tPrf">۰ افغانی</span></div>
+    </div>
+    <div class="sg">
+      <div class="sc" style="background:#e6f4e6"><div class="sc-lbl">💰 درآمد ماه</div><div class="sc-val" id="mInc" style="color:#1e5c1e">۰</div></div>
+      <div class="sc" style="background:#fdecea"><div class="sc-lbl">💸 مصرف ماه</div><div class="sc-val" id="mExp" style="color:#c0392b">۰</div></div>
+      <div class="sc" style="background:#fff3cd"><div class="sc-lbl">📝 نسیه باقی</div><div class="sc-val" id="tDebt" style="color:#a06000">۰</div></div>
+      <div class="sc" style="background:#e8f0fb"><div class="sc-lbl">📈 سود ماه</div><div class="sc-val" id="mPrf" style="color:#1a5fa8">۰</div></div>
+    </div>
+    <div class="card">
+      <div class="row-btw">
+        <div class="ctitle" style="margin:0">🕐 آخرین تراکنش‌ها</div>
+        <button class="btn btn-out btn-sm" onclick="showPg('txs')">همه</button>
+      </div>
+      <div id="recentList"></div>
+    </div>
+  </div>
+
+  <!-- ADD -->
+  <div class="pg" id="pg-add">
+    <div class="card">
+      <div class="ctitle">➕ ثبت جدید</div>
+      <div class="fg">
+        <span class="fl">نوع ثبت</span>
+        <div class="t-row">
+          <button class="t-btn" id="tb-inc" onclick="setType('income')">💰 درآمد</button>
+          <button class="t-btn" id="tb-exp" onclick="setType('expense')">💸 مصرف</button>
+          <button class="t-btn" id="tb-dbt" onclick="setType('debt')">📝 نسیه</button>
+        </div>
+      </div>
+      <div class="fg" id="svcGrp">
+        <label class="fl">نوع خدمت</label>
+        <select class="fs" id="txSvc" onchange="autoRate()">
+          <option value="">-- انتخاب کنید --</option>
+          <option value="قلبه">🌱 قلبه</option>
+          <option value="تهریشر">🌾 تهریشر گندم</option>
+          <option value="برنج">🍚 برنج سفیدکنی</option>
+          <option value="بارکشی">🚛 بارکشی</option>
+          <option value="دیگر">📌 دیگر</option>
+        </select>
+      </div>
+      <div class="fg" id="expGrp" style="display:none">
+        <label class="fl">نوع مصرف</label>
+        <select class="fs" id="txExpT">
+          <option value="تیل">⛽ تیل</option>
+          <option value="تعمیر">🔧 تعمیر</option>
+          <option value="قطعات">⚙️ قطعات</option>
+          <option value="اجرت">👷 اجرت شاگرد</option>
+          <option value="دیگر">📌 دیگر</option>
+        </select>
+      </div>
+      <div class="fr">
+        <div class="fg">
+          <label class="fl">مبلغ (افغانی)</label>
+          <input class="fi" type="number" id="txAmt" placeholder="۰" inputmode="numeric" min="0">
+        </div>
+        <div class="fg" id="qtyGrp">
+          <label class="fl">جریب / مقدار</label>
+          <input class="fi" type="number" id="txQty" placeholder="۱" inputmode="numeric" min="0" step="0.5" value="1">
+        </div>
+      </div>
+      <div class="fg" id="clientGrp">
+        <label class="fl">نام مشتری</label>
+        <input class="fi" type="text" id="txClient" placeholder="نام مشتری..." autocomplete="off">
+      </div>
+      <div class="fg">
+        <label class="fl">تاریخ</label>
+        <input class="fi" type="date" id="txDate">
+      </div>
+      <div class="fg">
+        <label class="fl">یادداشت (اختیاری)</label>
+        <textarea class="fta" id="txNote" placeholder="توضیح..."></textarea>
+      </div>
+      <button class="btn" onclick="saveTx()">✅ ثبت کردن</button>
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS -->
+  <div class="pg" id="pg-txs">
+    <div class="card">
+      <div class="ctitle">📋 همه تراکنش‌ها</div>
+      <div class="chips" id="txChips">
+        <button class="chip on" onclick="filt('all',this)">همه</button>
+        <button class="chip" onclick="filt('income',this)">💰 درآمد</button>
+        <button class="chip" onclick="filt('expense',this)">💸 مصرف</button>
+        <button class="chip" onclick="filt('debt',this)">📝 نسیه</button>
+        <button class="chip" onclick="filt('قلبه',this)">🌱 قلبه</button>
+        <button class="chip" onclick="filt('تهریشر',this)">🌾 تهریشر</button>
+        <button class="chip" onclick="filt('برنج',this)">🍚 برنج</button>
+        <button class="chip" onclick="filt('بارکشی',this)">🚛 بارکشی</button>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </div>
+
+  <!-- DEBT -->
+  <div class="pg" id="pg-debt">
+    <div class="card">
+      <div class="ctitle">📝 نسیه‌های باقی</div>
+      <div id="debtTotal" style="background:#fff3cd;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:800;font-size:.86rem;color:#a06000"></div>
+      <div id="debtList"></div>
+    </div>
+  </div>
+
+  <!-- RATES -->
+  <div class="pg" id="pg-rates">
+    <div class="card">
+      <div class="ctitle">💹 نرخ‌های کرایه</div>
+      <div id="ratesList"></div>
+      <button class="btn btn-out" style="margin-top:8px" onclick="openRateMo(null)">➕ افزودن نرخ</button>
+    </div>
+    <div class="card">
+      <div class="ctitle">🧾 رسید سریع</div>
+      <div class="fg"><label class="fl">نام مشتری</label><input class="fi" type="text" id="rcClient" placeholder="مشتری..."></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">خدمت</label><select class="fs" id="rcSvc"></select></div>
+        <div class="fg"><label class="fl">جریب</label><input class="fi" type="number" id="rcQty" placeholder="۱" value="1" inputmode="numeric" step="0.5"></div>
+      </div>
+      <div class="fg"><label class="fl">مبلغ (خودکار از نرخ)</label><input class="fi" type="number" id="rcAmt" placeholder="خودکار..." inputmode="numeric"></div>
+      <div class="fg"><label class="fl">تاریخ</label><input class="fi" type="date" id="rcDate"></div>
+      <button class="btn" onclick="makeReceipt()">🧾 ساختن رسید</button>
+      <div id="rcBox" style="margin-top:14px;display:none"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="pg" id="pg-cfg">
+    <div class="card">
+      <div class="ctitle">⚙️ تنظیمات</div>
+      <div class="fg"><label class="fl">نام مالک</label><input class="fi" type="text" id="cfgOwner" placeholder="نام شما..."></div>
+      <div class="fg"><label class="fl">منطقه</label><input class="fi" type="text" id="cfgRegion" placeholder="مثال: بغلان"></div>
+      <button class="btn" onclick="saveSettings()" style="margin-bottom:10px">💾 ذخیره تنظیمات</button>
+      <div class="divider"></div>
+      <div class="fg">
+        <label class="fl">تغییر رمز (۴ رقم)</label>
+        <div style="display:flex;gap:8px">
+          <input class="fi" type="password" id="newPin" placeholder="رمز جدید..." maxlength="4" inputmode="numeric" style="flex:1">
+          <button class="btn btn-sm" onclick="changePin()" style="width:auto;flex-shrink:0">تغییر</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="background:#fdecea;border-radius:10px;padding:12px">
+        <div style="font-size:.78rem;font-weight:700;color:#c0392b;margin-bottom:8px">⚠️ حذف همه داده‌ها</div>
+        <button class="btn btn-red" onclick="clearAll()">🗑 حذف کامل</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bnav">
+  <button class="nb on" id="nb-home" onclick="showPg('home')"><span class="nb-ico">🏠</span>خانه</button>
+  <button class="nb" id="nb-add"   onclick="showPg('add')"><span class="nb-ico">➕</span>ثبت</button>
+  <button class="nb" id="nb-txs"   onclick="showPg('txs')"><span class="nb-ico">📋</span>تراکنش</button>
+  <button class="nb" id="nb-debt"  onclick="showPg('debt')"><span class="nb-ico">📝</span>نسیه</button>
+  <button class="nb" id="nb-rates" onclick="showPg('rates')"><span class="nb-ico">💹</span>نرخ‌ها</button>
+  <button class="nb" id="nb-cfg"   onclick="showPg('cfg')"><span class="nb-ico">⚙️</span>تنظیم</button>
+</div>
+
+<!-- RATE MODAL -->
+<div class="mo hide" id="rateMo">
+  <div class="mo-box">
+    <div class="mo-top">
+      <span class="mo-title" id="rMoT">➕ افزودن نرخ</span>
+      <button class="mo-x" onclick="closeMo('rateMo')">✕</button>
+    </div>
+    <div class="fg"><label class="fl">خدمت</label>
+      <select class="fs" id="rSvc">
+        <option value="قلبه">قلبه</option><option value="تهریشر">تهریشر</option>
+        <option value="برنج">برنج</option><option value="بارکشی">بارکشی</option><option value="دیگر">دیگر</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">نرخ (افغانی)</label><input class="fi" type="number" id="rPrice" placeholder="۰" inputmode="numeric"></div>
+    <div class="fg"><label class="fl">واحد</label>
+      <select class="fs" id="rUnit">
+        <option value="جریب">هر جریب</option><option value="ساعت">هر ساعت</option>
+        <option value="بار">هر بار</option><option value="کیلو">هر کیلو</option>
+      </select>
+    </div>
+    <button class="btn" onclick="saveRate()">✅ ذخیره نرخ</button>
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="mo hide" id="payMo">
+  <div class="mo-box">
+    <div class="mo-top">
+      <span class="mo-title">💵 ثبت پرداخت</span>
+      <button class="mo-x" onclick="closeMo('payMo')">✕</button>
+    </div>
+    <div id="payInfo" style="font-size:.85rem;color:#666;margin-bottom:12px"></div>
+    <div class="fg"><label class="fl">مبلغ پرداخت (افغانی)</label><input class="fi" type="number" id="payAmt" placeholder="۰" inputmode="numeric"></div>
+    <button class="btn" onclick="payDebt()">✅ ثبت پرداخت</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ══ DATA ══
+var DB={txs:[],debts:[],rates:[
+  {id:1,svc:'قلبه',price:800,unit:'جریب'},
+  {id:2,svc:'تهریشر',price:1200,unit:'جریب'},
+  {id:3,svc:'برنج',price:600,unit:'جریب'},
+  {id:4,svc:'بارکشی',price:2000,unit:'بار'}
+],settings:{owner:'صاحب تراکتور',region:'بغلان',pin:'1234'}};
+
+function loadDB(){try{var s=localStorage.getItem('TRK2');if(s)DB=JSON.parse(s);}catch(e){}}
+function saveDB(){try{localStorage.setItem('TRK2',JSON.stringify(DB));}catch(e){}}
+
+// ══ PIN ══
+var buf='';
+function pp(n){
+  if(buf.length>=4)return;
+  buf+=n;
+  document.getElementById('d'+(buf.length-1)).classList.add('on');
+  document.getElementById('perr').textContent='';
+  if(buf.length===4)setTimeout(chkPin,130);
+}
+function pd(){
+  if(!buf.length)return;
+  document.getElementById('d'+(buf.length-1)).classList.remove('on');
+  buf=buf.slice(0,-1);
+}
+function chkPin(){
+  if(buf===DB.settings.pin){
+    document.getElementById('pin').classList.add('hide');
+    renderHome();
+  }else{
+    document.getElementById('perr').textContent='رمز اشتباه است!';
+    buf='';for(var i=0;i<4;i++)document.getElementById('d'+i).classList.remove('on');
+  }
+}
+function lock(){
+  buf='';for(var i=0;i<4;i++)document.getElementById('d'+i).classList.remove('on');
+  document.getElementById('perr').textContent='';
+  document.getElementById('pin').classList.remove('hide');
+}
+
+// ══ NAV ══
+function showPg(n){
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('pg-'+n).classList.add('on');
+  document.getElementById('nb-'+n).classList.add('on');
+  document.getElementById('content').scrollTop=0;
+  if(n==='home')renderHome();
+  else if(n==='txs')renderTxs('all');
+  else if(n==='debt')renderDebt();
+  else if(n==='rates')renderRates();
+  else if(n==='cfg')loadCfg();
+}
+
+// ══ TYPE ══
+var curType='income';
+function setType(t){
+  curType=t;
+  var cols={income:'#1e5c1e',expense:'#c0392b',debt:'#a06000'};
+  var ids={income:'tb-inc',expense:'tb-exp',debt:'tb-dbt'};
+  Object.keys(ids).forEach(function(x){
+    var el=document.getElementById(ids[x]);
+    var on=(x===t);
+    el.style.background=on?cols[x]:'#fff';
+    el.style.borderColor=on?cols[x]:'#ddd';
+    el.style.color=on?'#fff':'#777';
+  });
+  var isExp=(t==='expense');
+  document.getElementById('svcGrp').style.display=isExp?'none':'block';
+  document.getElementById('expGrp').style.display=isExp?'block':'none';
+  document.getElementById('clientGrp').style.display=isExp?'none':'block';
+  document.getElementById('qtyGrp').style.display=isExp?'none':'block';
+}
+// init type btn style
+setType('income');
+
+function autoRate(){
+  var svc=document.getElementById('txSvc').value;
+  var qty=parseFloat(document.getElementById('txQty').value)||1;
+  if(!svc)return;
+  var r=DB.rates.find(function(x){return x.svc===svc;});
+  if(r)document.getElementById('txAmt').value=r.price*qty;
+}
+
+// ══ SAVE TX ══
+function saveTx(){
+  var amt=parseFloat(document.getElementById('txAmt').value);
+  var date=document.getElementById('txDate').value;
+  if(!amt||amt<=0){toast('⚠️ مبلغ را وارد کنید');return;}
+  if(!date){toast('⚠️ تاریخ را انتخاب کنید');return;}
+  var svc='',client='',qty=1;
+  if(curType!=='expense'){
+    svc=document.getElementById('txSvc').value||'دیگر';
+    client=document.getElementById('txClient').value.trim();
+    qty=parseFloat(document.getElementById('txQty').value)||1;
+    if(curType==='debt'&&!client){toast('⚠️ نام مشتری را وارد کنید');return;}
+  }else{
+    svc=document.getElementById('txExpT').value;
+  }
+  var note=document.getElementById('txNote').value.trim();
+  var id=Date.now();
+  DB.txs.unshift({id:id,type:curType,amt:amt,date:date,svc:svc,client:client,qty:qty,note:note});
+  if(curType==='debt')DB.debts.push({id:id,client:client,svc:svc,amt:amt,paid:0,date:date,note:note});
+  saveDB();
+  // reset
+  document.getElementById('txAmt').value='';
+  document.getElementById('txDate').value=today();
+  document.getElementById('txSvc').value='';
+  document.getElementById('txClient').value='';
+  document.getElementById('txQty').value='1';
+  document.getElementById('txNote').value='';
+  toast('✅ با موفقیت ثبت شد');
+  renderHome();showPg('home');
+}
+
+// ══ RENDER HOME ══
+function renderHome(){
+  var t=today(),ym=t.slice(0,7);
+  document.getElementById('todayLbl').textContent='📅 امروز: '+fmtD(t);
+  var tI=0,tE=0,mI=0,mE=0;
+  DB.txs.forEach(function(x){
+    if(x.date===t){if(x.type==='income')tI+=x.amt;if(x.type==='expense')tE+=x.amt;}
+    if((x.date||'').slice(0,7)===ym){if(x.type==='income')mI+=x.amt;if(x.type==='expense')mE+=x.amt;}
+  });
+  var debt=DB.debts.reduce(function(s,d){return s+(d.amt-d.paid);},0);
+  $('tInc',fmt(tI)+' افغانی');$('tExp',fmt(tE)+' افغانی');
+  $('tPrf',fmt(tI-tE)+' افغانی');$('mInc',fmt(mI));$('mExp',fmt(mE));
+  $('tDebt',fmt(debt));$('mPrf',fmt(mI-mE));
+  var el=document.getElementById('recentList');
+  var rec=DB.txs.slice(0,5);
+  el.innerHTML=rec.length?rec.map(txH).join(''):'<div class="empty"><div class="empty-ico">📋</div><div style="font-size:.8rem">هنوز چیزی ثبت نشده</div></div>';
+}
+
+// ══ TX HTML ══
+var SB={قلبه:'#e6f4e6',تهریشر:'#fff3cd',برنج:'#e8f0fb',بارکشی:'#f3e8ff',دیگر:'#f0f0f0'};
+var SC={قلبه:'#1e5c1e',تهریشر:'#a06000',برنج:'#1a5fa8',بارکشی:'#6a0dab',دیگر:'#555'};
+var TB={income:'#e6f4e6',expense:'#fdecea',debt:'#fff3cd'};
+var TI={income:'💰',expense:'💸',debt:'📝'};
+var TC={income:'#1e5c1e',expense:'#c0392b',debt:'#a06000'};
+
+function txH(t){
+  var name=t.client||(t.type==='expense'?t.svc:'---');
+  var badge=t.svc?'<span class="badge" style="background:'+(SB[t.svc]||'#f0f0f0')+';color:'+(SC[t.svc]||'#555')+'">'+t.svc+'</span>':'';
+  return '<div class="tx-item">'+
+    '<div class="tx-ico" style="background:'+(TB[t.type]||'#f0f0f0')+'">'+(TI[t.type]||'📌')+'</div>'+
+    '<div class="tx-body"><div class="tx-name">'+esc(name)+'</div>'+
+    '<div class="tx-meta">'+fmtD(t.date)+' '+badge+(t.note?' · '+esc(t.note):'')+'</div></div>'+
+    '<div class="tx-right"><div class="tx-amt" style="color:'+(TC[t.type]||'#111')+'">'+(t.type==='expense'?'-':'+')+fmt(t.amt)+'</div>'+
+    '<button class="tx-del" onclick="delTx('+t.id+')">🗑</button></div></div>';
+}
+
+function delTx(id){
+  if(!confirm('حذف شود؟'))return;
+  DB.txs=DB.txs.filter(function(t){return t.id!==id;});
+  DB.debts=DB.debts.filter(function(d){return d.id!==id;});
+  saveDB();renderHome();renderTxs(curF);renderDebt();toast('🗑 حذف شد');
+}
+
+// ══ FILTER TXS ══
+var curF='all';
+function filt(f,btn){
+  curF=f;
+  document.querySelectorAll('#txChips .chip').forEach(function(c){c.classList.remove('on');});
+  btn.classList.add('on');renderTxs(f);
+}
+function renderTxs(f){
+  var list=DB.txs.filter(function(t){
+    if(f==='all')return true;
+    if(f==='income'||f==='expense'||f==='debt')return t.type===f;
+    return t.svc===f;
+  });
+  var el=document.getElementById('txList');
+  el.innerHTML=list.length?list.map(txH).join(''):'<div class="empty"><div class="empty-ico">📋</div><div style="font-size:.8rem">تراکنشی یافت نشد</div></div>';
+}
+
+// ══ DEBT ══
+var curDebt=null;
+function renderDebt(){
+  var active=DB.debts.filter(function(d){return d.paid<d.amt;});
+  var total=active.reduce(function(s,d){return s+(d.amt-d.paid);},0);
+  document.getElementById('debtTotal').textContent='📊 مجموع نسیه: '+fmt(total)+' افغانی';
+  var el=document.getElementById('debtList');
+  if(!active.length){el.innerHTML='<div class="empty"><div class="empty-ico">🎉</div><div style="font-size:.8rem">هیچ نسیه‌ای باقی نمانده!</div></div>';return;}
+  el.innerHTML=active.map(function(d){
+    var rem=d.amt-d.paid;
+    return '<div class="di">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+      '<div><div class="di-name">👤 '+esc(d.client)+'</div>'+
+      '<div class="di-meta">'+fmtD(d.date)+' · '+d.svc+'</div>'+
+      (d.paid>0?'<div style="font-size:.7rem;color:#1e5c1e;margin-top:2px">✅ پرداخت: '+fmt(d.paid)+' افغ</div>':'')+
+      '</div><div style="font-weight:900;font-size:1rem;color:#7a4e2a">'+fmt(rem)+' افغ</div></div>'+
+      '<div class="di-acts">'+
+      '<button class="btn btn-sm" onclick="openPay('+d.id+')">💵 پرداخت</button> '+
+      '<button class="btn btn-red btn-sm" onclick="delDebt('+d.id+')">🗑 حذف</button>'+
+      '</div></div>';
+  }).join('');
+}
+function openPay(id){
+  curDebt=DB.debts.find(function(d){return d.id===id;});
+  if(!curDebt)return;
+  document.getElementById('payInfo').textContent='مشتری: '+curDebt.client+' | باقی: '+fmt(curDebt.amt-curDebt.paid)+' افغانی';
+  document.getElementById('payAmt').value='';
+  document.getElementById('payMo').classList.remove('hide');
+}
+function payDebt(){
+  var amt=parseFloat(document.getElementById('payAmt').value);
+  if(!amt||amt<=0){toast('⚠️ مبلغ را وارد کنید');return;}
+  var d=DB.debts.find(function(x){return x.id===curDebt.id;});
+  if(!d)return;
+  d.paid=Math.min(d.paid+amt,d.amt);
+  DB.txs.unshift({id:Date.now(),type:'income',amt:amt,date:today(),svc:d.svc,client:d.client,qty:0,note:'پرداخت نسیه'});
+  saveDB();closeMo('payMo');renderDebt();renderHome();toast('✅ پرداخت ثبت شد');
+}
+function delDebt(id){
+  if(!confirm('حذف شود؟'))return;
+  DB.debts=DB.debts.filter(function(d){return d.id!==id;});
+  saveDB();renderDebt();toast('🗑 حذف شد');
+}
+
+// ══ RATES ══
+var editRId=null;
+function renderRates(){
+  document.getElementById('ratesList').innerHTML=DB.rates.map(function(r){
+    return '<div class="ri"><div class="ri-left"><div class="ri-svc">'+r.svc+'</div><div class="ri-unit">هر '+r.unit+'</div></div>'+
+      '<div class="ri-price">'+fmt(r.price)+' افغ</div>'+
+      '<button onclick="openRateMo('+r.id+')" style="background:none;border:none;cursor:pointer;font-size:.9rem;margin-right:4px">✏️</button>'+
+      '<button onclick="delRate('+r.id+')" style="background:none;border:none;cursor:pointer;font-size:.9rem">🗑</button></div>';
+  }).join('');
+  var el=document.getElementById('rcSvc');
+  if(el)el.innerHTML=DB.rates.map(function(r){return '<option value="'+r.svc+'">'+r.svc+'</option>';}).join('');
+}
+function openRateMo(id){
+  editRId=id;
+  if(id){
+    var r=DB.rates.find(function(x){return x.id===id;});
+    if(r){document.getElementById('rSvc').value=r.svc;document.getElementById('rPrice').value=r.price;document.getElementById('rUnit').value=r.unit;}
+    document.getElementById('rMoT').textContent='✏️ ویرایش نرخ';
+  }else{
+    document.getElementById('rSvc').value='قلبه';document.getElementById('rPrice').value='';document.getElementById('rUnit').value='جریب';
+    document.getElementById('rMoT').textContent='➕ افزودن نرخ';
+  }
+  document.getElementById('rateMo').classList.remove('hide');
+}
+function saveRate(){
+  var price=parseFloat(document.getElementById('rPrice').value);
+  if(!price||price<=0){toast('⚠️ نرخ را وارد کنید');return;}
+  var svc=document.getElementById('rSvc').value,unit=document.getElementById('rUnit').value;
+  if(editRId)DB.rates=DB.rates.map(function(r){return r.id===editRId?{id:r.id,svc:svc,price:price,unit:unit}:r;});
+  else DB.rates.push({id:Date.now(),svc:svc,price:price,unit:unit});
+  saveDB();closeMo('rateMo');renderRates();toast('✅ نرخ ذخیره شد');
+}
+function delRate(id){
+  if(!confirm('حذف شود؟'))return;
+  DB.rates=DB.rates.filter(function(r){return r.id!==id;});
+  saveDB();renderRates();toast('🗑 حذف شد');
+}
+
+// ══ RECEIPT ══
+function makeReceipt(){
+  var client=document.getElementById('rcClient').value.trim();
+  var svc=document.getElementById('rcSvc').value;
+  var qty=parseFloat(document.getElementById('rcQty').value)||1;
+  var amt=parseFloat(document.getElementById('rcAmt').value);
+  var date=document.getElementById('rcDate').value||today();
+  if(!amt){var r=DB.rates.find(function(x){return x.svc===svc;});if(r)amt=r.price*qty;}
+  if(!amt){toast('⚠️ مبلغ را وارد کنید');return;}
+  var box=document.getElementById('rcBox');
+  box.innerHTML='<div class="receipt">'+
+    '<div class="rc-head">🚜 رسید تراکتور</div>'+
+    '<div class="rc-row"><span>📅 تاریخ:</span><span>'+fmtD(date)+'</span></div>'+
+    '<div class="rc-row"><span>👤 مشتری:</span><span>'+(client||'---')+'</span></div>'+
+    '<div class="rc-row"><span>🔧 خدمت:</span><span>'+svc+'</span></div>'+
+    '<div class="rc-row"><span>📐 مقدار:</span><span>'+qty+'</span></div>'+
+    '<div style="border-top:1px dashed #bbb;margin:6px 0"></div>'+
+    '<div class="rc-row" style="font-weight:900"><span>💰 مجموع:</span><span>'+fmt(amt)+' افغانی</span></div>'+
+    '<div style="border-top:1px dashed #bbb;margin:6px 0"></div>'+
+    '<div style="text-align:center;font-size:.68rem;opacity:.6">'+DB.settings.owner+' | '+DB.settings.region+'</div></div>';
+  box.style.display='block';
+}
+
+// ══ SETTINGS ══
+function loadCfg(){
+  document.getElementById('cfgOwner').value=DB.settings.owner||'';
+  document.getElementById('cfgRegion').value=DB.settings.region||'';
+}
+function saveSettings(){
+  DB.settings.owner=document.getElementById('cfgOwner').value.trim()||'صاحب تراکتور';
+  DB.settings.region=document.getElementById('cfgRegion').value.trim()||'بغلان';
+  saveDB();
+  document.getElementById('hSub').textContent=DB.settings.region+' | ۷۵ اسب بخار';
+  toast('✅ تنظیمات ذخیره شد');
+}
+function changePin(){
+  var np=document.getElementById('newPin').value.trim();
+  if(!/^\d{4}$/.test(np)){toast('رمز باید ۴ رقم باشد');return;}
+  DB.settings.pin=np;saveDB();document.getElementById('newPin').value='';toast('✅ رمز تغییر کرد');
+}
+function clearAll(){
+  if(!confirm('همه داده‌ها پاک شوند؟'))return;
+  DB.txs=[];DB.debts=[];saveDB();renderHome();toast('🗑 حذف شد');
+}
+
+// ══ MODAL ══
+function closeMo(id){document.getElementById(id).classList.add('hide');}
+document.addEventListener('click',function(e){if(e.target.classList.contains('mo'))e.target.classList.add('hide');});
+
+// ══ TOAST ══
+function toast(m){var el=document.getElementById('toast');el.textContent=m;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2300);}
+
+// ══ UTILS ══
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function pad(n){return n<10?'0'+n:''+n;}
+function fmtD(s){if(!s)return'';var p=s.split('-');var mn=['','جنوری','فبروری','مارچ','اپریل','می','جون','جولای','آگست','سپتامبر','اکتوبر','نوامبر','دسامبر'];return(+p[2])+' '+mn[+p[1]]+' '+p[0];}
+function fmt(n){return Math.round(n||0).toLocaleString('en');}
+function $(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ══ INIT ══
+loadDB();
+document.getElementById('txDate').value=today();
+document.getElementById('rcDate').value=today();
+document.getElementById('hSub').textContent=DB.settings.region+' | ۷۵ اسب بخار';
+renderHome();
+</script>
+</body>
+</html>
